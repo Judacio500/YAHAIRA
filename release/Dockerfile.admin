@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /opt/yah
+COPY src/admin/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY src/admin/ /opt/yah/admin/
+COPY scripts/publish_game.py /opt/yah/publish_game.py
+COPY scripts/release/publish_catalog.py /opt/yah/publish_catalog.py
+WORKDIR /opt/yah/admin
+EXPOSE 8501
+CMD ["python", "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]

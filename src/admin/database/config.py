@@ -19,18 +19,23 @@ def _local_panel_profile():
         return None, None
     if not dsn or not uri:
         raise RuntimeError("Load both YAH admin credentials from panel.env.")
+    docker_local = os.getenv("YAH_DOCKER_LOCAL") == "1"
+    pg_hosts = ("postgres",) if docker_local else ("127.0.0.1", "localhost", "::1")
+    mongo_hosts = ("mongo",) if docker_local else ("127.0.0.1", "localhost", "::1")
     try:
         pg = conninfo_to_dict(dsn)
         mongo = urlsplit(uri)
         if (set(pg) - {"host", "port", "dbname", "user", "password", "sslmode"}
-            or pg.get("host") not in ("127.0.0.1", "localhost", "::1")
+            or pg.get("host") not in pg_hosts
             or pg.get("dbname") != "yah_platform" or pg.get("user") != "yah_admin"
             or not pg.get("password") or not 1 <= int(pg["port"]) <= 65535
             or pg.get("sslmode", "disable") not in ("disable", "prefer", "require", "verify-ca", "verify-full")
-            or mongo.scheme != "mongodb" or mongo.hostname not in ("127.0.0.1", "localhost", "::1")
+            or mongo.scheme != "mongodb" or mongo.hostname not in mongo_hosts
             or not mongo.port or mongo.username != "yah_admin" or not mongo.password
             or mongo.path != "/yah_platform"
-            or parse_qs(mongo.query).get("authSource") != ["yah_platform"]):
+            or parse_qs(mongo.query).get("authSource") != ["yah_platform"]
+            or (docker_local and (int(pg["port"]) != 5432 or mongo.port != 27017
+                                  or pg.get("sslmode") != "disable"))):
             raise ValueError("Invalid local profile")
         return pg, uri
     except Exception:
@@ -58,7 +63,9 @@ class PostgreSQLConfig:
                      or (cls.DATABASE == "yah_platform_test" and cls.SCHEMA == "yah"
                          and cls.USER == "yah_test_admin" and cls.HOST in ("127.0.0.1", "localhost", "::1")))
         ssl_ok = (cls.SSLMODE in ("disable", "allow", "prefer", "require", "verify-ca", "verify-full")
-                  and (cls.HOST in ("127.0.0.1", "localhost", "::1") or cls.SSLMODE == "verify-full"))
+                  and (cls.HOST in ("127.0.0.1", "localhost", "::1") or cls.SSLMODE == "verify-full"
+                       or (_LOCAL_PG is not None and os.getenv("YAH_DOCKER_LOCAL") == "1"
+                           and cls.HOST == "postgres" and cls.SSLMODE == "disable")))
         return bool(cls.HOST and 1 <= cls.PORT <= 65535 and cls.DATABASE and cls.USER
                     and cls.PASSWORD and schema_ok and ssl_ok)
 
