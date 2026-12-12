@@ -1,0 +1,12 @@
+{
+  "game_id": "8dc0221e-c650-40ce-8c37-fa3a6dd0325d",
+  "game_version": "1.0.0",
+  "world_id": "847da872-3734-44b3-b0f7-dde09487dc6b",
+  "name": "Escape the Maw",
+  "protocol_version": 1,
+  "engine_version": "YAHAIRA-MVP-fixed",
+  "input_schema_version": 1,
+  "max_players": 1,
+  "tick_rate": 60,
+  "snapshot_rate": 20
+}
