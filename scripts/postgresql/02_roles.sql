@@ -16,5 +16,8 @@ GRANT INSERT,UPDATE ON sessions,rooms,matches,match_players TO yah_server;
 GRANT SELECT ON public_users,games,game_versions,sessions,rooms,matches,match_players TO yah_admin,yah_readonly;
 GRANT SELECT (user_id,username,role,active,created_at) ON users TO yah_admin;
 GRANT INSERT (user_id,username,password_hash,role,active), UPDATE (username,password_hash,role,active) ON users TO yah_admin;
+-- Admin CRUD: foreign keys still prohibit deletion of users with history.
+-- No SELECT on password_hash is granted to the panel.
+GRANT DELETE ON public.users TO yah_admin;
 GRANT INSERT,UPDATE,DELETE ON games,game_versions TO yah_admin;
 COMMIT;
