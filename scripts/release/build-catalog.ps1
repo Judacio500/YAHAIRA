@@ -19,7 +19,8 @@ try {
         New-Item -ItemType Directory -Force $out,(Join-Path $out 'server') | Out-Null
         Copy-Item -LiteralPath $mfile.FullName,(Join-Path $mfile.Directory.FullName 'scene.json') -Destination $out
         Copy-Item -LiteralPath (Join-Path $mfile.Directory.FullName 'client') -Destination $out -Recurse
-        Copy-Item -LiteralPath (Join-Path $mfile.Directory.FullName 'server/game_server') -Destination (Join-Path $out 'server/game_server')
+        Copy-Item -Path (Join-Path $mfile.Directory.FullName 'server/*') -Destination (Join-Path $out 'server') -Recurse
+        if(-not (Test-Path (Join-Path $out 'server/game_server') -PathType Leaf)) { throw 'Missing Linux server binary' }
         if(-not (Test-Path (Join-Path $out 'client/assets') -PathType Container)) { throw 'Missing client assets' }
         # Preserve empty asset directories in the ZIP.
         if(-not (Get-ChildItem -LiteralPath (Join-Path $out 'client/assets') -Force)) { Set-Content -Path (Join-Path $out 'client/assets/README.txt') -Value 'No external assets.' }

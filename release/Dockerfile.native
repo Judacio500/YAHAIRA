@@ -3,5 +3,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc make pkg-co
 WORKDIR /source
 COPY src/engine/YAHAIRA/ src/engine/YAHAIRA/
 COPY src/sdk/c/ src/sdk/c/
+COPY src/games/ src/games/
 WORKDIR /source/src/sdk/c
 CMD ["make"]
