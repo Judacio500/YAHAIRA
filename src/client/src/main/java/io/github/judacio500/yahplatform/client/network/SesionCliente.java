@@ -63,8 +63,8 @@ public final class SesionCliente
     public static TlsClient conectar() throws Exception
     {
         String servidor = System.getenv("YAH_SERVIDOR");
-        String ruta = System.getenv("YAH_TLS_TRUSTSTORE");
-        String clave = System.getenv("YAH_TLS_TRUSTSTORE_PASSWORD");
+        String ruta = ClientSettings.truststore();
+        String clave = ClientSettings.truststorePassword();
         if(ruta == null || ruta.isBlank() || clave == null || clave.isEmpty()) throw new IllegalStateException("Configura el almacen de confianza TLS.");
         char[] password = clave.toCharArray();
         TlsClient cliente;
@@ -260,7 +260,7 @@ public final class SesionCliente
     {
         String base = System.getenv("YAH_PAQUETES");
         if(base == null || base.isBlank()) base = System.getenv("YAH_PACKAGES_ROOT");
-        return Path.of(base == null || base.isBlank() ? "packages" : base);
+        return base == null || base.isBlank() ? ClientSettings.packagesRoot() : Path.of(base);
     }
 
     public static PaqueteJuego.Verificado verificarPaquete(UUID juego, String version) throws IOException
