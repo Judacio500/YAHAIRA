@@ -33,7 +33,9 @@ def validar_ruta(ruta):
         raise ValueError("Se requiere una ruta relativa.")
 
     if any(
-        parte in ("", ".", "..")
+        parte in ("", ".", "..") or parte.endswith((".", " "))
+        or not re.fullmatch(r"[A-Za-z0-9_. -]+", parte)
+        or re.fullmatch(r"(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", parte, re.I)
         for parte in ruta.split("/")
     ):
         raise ValueError("La ruta contiene segmentos no permitidos.")
@@ -44,6 +46,9 @@ def validar_ruta(ruta):
 # valida la configuracion del videojuego
 def validar_manifest(texto, game_id, game_version, world_id):
 
+    if not isinstance(game_version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", game_version):
+        raise ValueError("Formato de version no valido.")
+    validar_ruta(game_version)
     manifest = validar_json(texto)
 
     campos_obligatorios = (
@@ -111,9 +116,11 @@ def validar_manifest(texto, game_id, game_version, world_id):
                 f"El campo {campo} debe ser un entero positivo."
             )
 
-    if manifest["protocol_version"] != 1:
-
-        raise ValueError("Version del protocolo no compatible.")
+    if manifest["protocol_version"] != 1 or manifest["input_schema_version"] != 1:
+        raise ValueError("Version del protocolo o controles no compatible.")
+    if (manifest["max_players"] > 2147483647 or manifest["tick_rate"] > 120
+        or manifest["snapshot_rate"] > 60 or manifest["snapshot_rate"] > manifest["tick_rate"]):
+        raise ValueError("Limites de jugadores o frecuencias invalidos.")
 
     # valida las rutas del paquete
     validar_ruta(manifest["client_entry"])
@@ -144,8 +151,8 @@ def listar_versiones(game_id="", estado="Todos"):
             v.manifest,
             v.status,
             v.created_at
-        FROM yah.game_versions AS v
-        JOIN yah.games AS g
+        FROM game_versions AS v
+        JOIN games AS g
             ON v.game_id = g.game_id
         WHERE 1 = 1
     """
@@ -194,7 +201,7 @@ def obtener_version(game_id, game_version):
             manifest,
             status,
             created_at
-        FROM yah.game_versions
+        FROM game_versions
         WHERE game_id = %s
           AND game_version = %s
     """
@@ -235,7 +242,7 @@ def crear_version(
     )
 
     consulta = """
-        INSERT INTO yah.game_versions (
+        INSERT INTO game_versions (
             game_id,
             game_version,
             world_id,
@@ -294,7 +301,7 @@ def modificar_version(
             cursor.execute(
                 """
                 SELECT world_id, status
-                FROM yah.game_versions
+                FROM game_versions
                 WHERE game_id = %s
                   AND game_version = %s
                 FOR UPDATE
@@ -322,7 +329,7 @@ def modificar_version(
 
             cursor.execute(
                 """
-                UPDATE yah.game_versions
+                UPDATE game_versions
                 SET manifest = %s
                 WHERE game_id = %s
                   AND game_version = %s
@@ -349,7 +356,7 @@ def retirar_version(game_id, game_version):
     )
 
     consulta = """
-        UPDATE yah.game_versions
+        UPDATE game_versions
         SET status = 'retired'
         WHERE game_id = %s
           AND game_version = %s
@@ -388,7 +395,7 @@ def eliminar_version(game_id, game_version):
                         game_version,
                         world_id,
                         status
-                    FROM yah.game_versions
+                    FROM game_versions
                     WHERE game_id = %s
                       AND game_version = %s
                     FOR UPDATE
@@ -416,7 +423,7 @@ def eliminar_version(game_id, game_version):
                     """
                     SELECT EXISTS (
                         SELECT 1
-                        FROM yah.rooms
+                        FROM rooms
                         WHERE game_id = %s
                           AND game_version = %s
                     ) AS tiene_referencias
@@ -468,7 +475,7 @@ def eliminar_version(game_id, game_version):
                 # elimina la version de PostgreSQL
                 cursor.execute(
                     """
-                    DELETE FROM yah.game_versions
+                    DELETE FROM game_versions
                     WHERE game_id = %s
                       AND game_version = %s
                       AND status = 'draft'

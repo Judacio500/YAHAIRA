@@ -148,7 +148,11 @@ def mostrar_error(error):
 
 def mostrar_operaciones(datos, parametros):
     st.subheader('Carga en bases de datos de prueba')
-    disponible = pg.esta_configurado() and mg.esta_configurado()
+    entorno_prueba = (PostgreSQLConfig.DATABASE == BASE and MongoDBConfig.DATABASE == BASE
+                      and PostgreSQLConfig.USER == 'yah_test_admin' and PostgreSQLConfig.SCHEMA == 'yah')
+    disponible = entorno_prueba and pg.esta_configurado() and mg.esta_configurado()
+    if not entorno_prueba:
+        st.info('Solo vista previa: carga y limpieza deshabilitadas en la base real de YAH Platform.')
     st.info('Solo se permite cargar en las bases locales yah_platform_test cuando ambas estan vacias. No se sobrescriben datos.')
     with st.form('confirmacion_carga_sintetica', clear_on_submit=True):
         confirmar = st.checkbox('Confirmo la insercion del conjunto generado en las bases de prueba.')

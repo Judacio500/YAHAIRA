@@ -26,7 +26,7 @@ def listar_usuarios(nombre="", estado="Todos"):
             role,
             active,
             created_at
-        FROM yah.users
+        FROM users
         WHERE 1 = 1
     """
 
@@ -71,7 +71,7 @@ def obtener_usuario(user_id):
             role,
             active,
             created_at
-        FROM yah.users
+        FROM users
         WHERE user_id = %s
     """
 
@@ -101,15 +101,14 @@ def crear_usuario(nombre, contrasena, rol="player", activo=True):
     password_hash = generar_hash(contrasena)
 
     consulta = """
-        INSERT INTO yah.users (
+        INSERT INTO users (
             user_id,
             username,
             password_hash,
             role,
-            active,
-            created_at
+            active
         )
-        VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+        VALUES (%s, %s, %s, %s, %s)
     """
 
     try:
@@ -145,7 +144,7 @@ def modificar_usuario(user_id, nombre, rol, activo):
         raise ValueError("El estado debe ser booleano.")
 
     consulta = """
-        UPDATE yah.users
+        UPDATE users
         SET
             username = %s,
             role = %s,
@@ -178,7 +177,7 @@ def inactivar_usuario(user_id):
     identificador = validar_uuid(user_id)
 
     consulta = """
-        UPDATE yah.users
+        UPDATE users
         SET active = FALSE
         WHERE user_id = %s
     """
@@ -206,7 +205,7 @@ def eliminar_usuario(user_id):
                 cursor.execute(
                     """
                     SELECT user_id
-                    FROM yah.users
+                    FROM users
                     WHERE user_id = %s
                     FOR UPDATE
                     """,
@@ -222,12 +221,12 @@ def eliminar_usuario(user_id):
                     SELECT
                         EXISTS (
                             SELECT 1
-                            FROM yah.sessions
+                            FROM sessions
                             WHERE user_id = %s
                         )
                         OR EXISTS (
                             SELECT 1
-                            FROM yah.match_players
+                            FROM match_players
                             WHERE user_id = %s
                         ) AS tiene_referencias
                     """,
@@ -246,7 +245,7 @@ def eliminar_usuario(user_id):
                 # elimina el usuario sin referencias
                 cursor.execute(
                     """
-                    DELETE FROM yah.users
+                    DELETE FROM users
                     WHERE user_id = %s
                     """,
                     (identificador,)

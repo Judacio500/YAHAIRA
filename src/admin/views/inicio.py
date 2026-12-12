@@ -20,32 +20,32 @@ def obtener_indicadores_postgresql():
         SELECT
             (
                 SELECT COUNT(user_id)
-                FROM yah.users
+                FROM users
             ) AS usuarios,
 
             (
                 SELECT COUNT(game_id)
-                FROM yah.games
+                FROM games
             ) AS videojuegos,
 
             (
                 SELECT COUNT(game_id)
-                FROM yah.game_versions
+                FROM game_versions
             ) AS versiones,
 
             (
                 SELECT COUNT(room_id)
-                FROM yah.rooms
+                FROM rooms
             ) AS salas,
 
             (
                 SELECT COUNT(match_id)
-                FROM yah.matches
+                FROM matches
             ) AS partidas,
 
             (
                 SELECT COUNT(session_id)
-                FROM yah.sessions
+                FROM sessions
                 WHERE status = 'active'
             ) AS sesiones_activas
     """

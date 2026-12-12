@@ -1,4 +1,5 @@
 import json
+import re
 import math
 from uuid import UUID
 
@@ -29,12 +30,15 @@ def validar_usuario(nombre):
             "El usuario debe contener entre 3 y 32 caracteres."
         )
 
-    if not nombre.isascii() or not nombre.isprintable():
+    if not nombre.isascii():
+        raise ValueError("El usuario debe ser ASCII.")
+    nombre = nombre.lower()
+    if not re.fullmatch(r"[a-z0-9_]{3,32}", nombre) or not nombre.isascii():
         raise ValueError(
-            "El usuario debe contener caracteres ASCII imprimibles."
+            "El usuario debe contener solo letras ASCII, numeros y guion bajo."
         )
 
-    return nombre.lower()
+    return nombre
 
 
 # valida la contrasena sin modificar su contenido

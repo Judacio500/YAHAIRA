@@ -20,6 +20,7 @@ def obtener_conexion():
         user=PostgreSQLConfig.USER,
         password=PostgreSQLConfig.PASSWORD,
         sslmode=PostgreSQLConfig.SSLMODE,
+        options="-c search_path=" + PostgreSQLConfig.SCHEMA,
         connect_timeout=PostgreSQLConfig.TIMEOUT,
         row_factory=dict_row
     )

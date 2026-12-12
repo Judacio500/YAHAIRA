@@ -76,14 +76,14 @@ def ranking_jugadores(
                 u.username,
                 COUNT(*) AS partidas,
                 SUM(mp.score) AS puntuacion_total
-            FROM yah.match_players AS mp
-            JOIN yah.users AS u
+            FROM match_players AS mp
+            JOIN users AS u
                 ON mp.user_id = u.user_id
-            JOIN yah.matches AS m
+            JOIN matches AS m
                 ON mp.match_id = m.match_id
-            JOIN yah.rooms AS r
+            JOIN rooms AS r
                 ON m.room_id = r.room_id
-            JOIN yah.games AS g
+            JOIN games AS g
                 ON r.game_id = g.game_id
             WHERE m.status = 'finished'
               AND mp.score IS NOT NULL
@@ -162,10 +162,10 @@ def duracion_promedio(
                 ),
                 2
             ) AS maximo_minutos
-        FROM yah.matches AS m
-        JOIN yah.rooms AS r
+        FROM matches AS m
+        JOIN rooms AS r
             ON m.room_id = r.room_id
-        JOIN yah.games AS g
+        JOIN games AS g
             ON r.game_id = g.game_id
         WHERE m.status = 'finished'
           AND m.ended_at IS NOT NULL
@@ -209,14 +209,14 @@ def participacion_jugadores(
                 (m.started_at AT TIME ZONE 'UTC')::date
                     AS fecha,
                 COUNT(*) AS partidas
-            FROM yah.match_players AS mp
-            JOIN yah.users AS u
+            FROM match_players AS mp
+            JOIN users AS u
                 ON mp.user_id = u.user_id
-            JOIN yah.matches AS m
+            JOIN matches AS m
                 ON mp.match_id = m.match_id
-            JOIN yah.rooms AS r
+            JOIN rooms AS r
                 ON m.room_id = r.room_id
-            JOIN yah.games AS g
+            JOIN games AS g
                 ON r.game_id = g.game_id
             WHERE 1 = 1
     """
@@ -282,10 +282,10 @@ def actividad_por_fecha(
             COUNT(*) FILTER (
                 WHERE m.status = 'aborted'
             ) AS canceladas
-        FROM yah.matches AS m
-        JOIN yah.rooms AS r
+        FROM matches AS m
+        JOIN rooms AS r
             ON m.room_id = r.room_id
-        JOIN yah.games AS g
+        JOIN games AS g
             ON r.game_id = g.game_id
         WHERE 1 = 1
     """
@@ -332,10 +332,10 @@ def partidas_por_videojuego(
             COUNT(*) FILTER (
                 WHERE m.status = 'aborted'
             ) AS canceladas
-        FROM yah.matches AS m
-        JOIN yah.rooms AS r
+        FROM matches AS m
+        JOIN rooms AS r
             ON m.room_id = r.room_id
-        JOIN yah.games AS g
+        JOIN games AS g
             ON r.game_id = g.game_id
         WHERE 1 = 1
     """

@@ -53,10 +53,10 @@ def listar_partidas(
                 ) / 60,
                 2
             ) AS duracion_minutos
-        FROM yah.matches AS m
-        JOIN yah.rooms AS r
+        FROM matches AS m
+        JOIN rooms AS r
             ON m.room_id = r.room_id
-        JOIN yah.games AS g
+        JOIN games AS g
             ON r.game_id = g.game_id
         WHERE 1 = 1
     """
@@ -132,8 +132,8 @@ def listar_participantes(match_id):
             mp.joined_at,
             mp.left_at,
             mp.score
-        FROM yah.match_players AS mp
-        JOIN yah.users AS u
+        FROM match_players AS mp
+        JOIN users AS u
             ON mp.user_id = u.user_id
         WHERE mp.match_id = %s
         ORDER BY mp.joined_at, u.user_id
@@ -158,10 +158,10 @@ def listar_resultados(match_id):
             u.user_id,
             u.username,
             mp.score AS puntuacion
-        FROM yah.match_players AS mp
-        JOIN yah.users AS u
+        FROM match_players AS mp
+        JOIN users AS u
             ON mp.user_id = u.user_id
-        JOIN yah.matches AS m
+        JOIN matches AS m
             ON mp.match_id = m.match_id
         WHERE mp.match_id = %s
           AND m.status = 'finished'
@@ -188,8 +188,8 @@ def listar_salas(game_id="", estado="Todos"):
             r.max_players,
             r.created_at,
             r.closed_at
-        FROM yah.rooms AS r
-        JOIN yah.games AS g
+        FROM rooms AS r
+        JOIN games AS g
             ON r.game_id = g.game_id
         WHERE 1 = 1
     """

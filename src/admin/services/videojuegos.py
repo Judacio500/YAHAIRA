@@ -23,7 +23,7 @@ def listar_videojuegos(nombre="", estado="Todos"):
             description,
             active,
             created_at
-        FROM yah.games
+        FROM games
         WHERE 1 = 1
     """
 
@@ -68,7 +68,7 @@ def obtener_videojuego(game_id):
             description,
             active,
             created_at
-        FROM yah.games
+        FROM games
         WHERE game_id = %s
     """
 
@@ -99,7 +99,7 @@ def crear_videojuego(nombre, descripcion, activo=False):
     identificador = uuid4()
 
     consulta = """
-        INSERT INTO yah.games (
+        INSERT INTO games (
             game_id,
             name,
             description,
@@ -143,7 +143,7 @@ def modificar_videojuego(
         raise ValueError("El estado debe ser booleano.")
 
     consulta = """
-        UPDATE yah.games
+        UPDATE games
         SET
             name = %s,
             description = %s,
@@ -170,7 +170,7 @@ def desactivar_videojuego(game_id):
     identificador = validar_uuid(game_id)
 
     consulta = """
-        UPDATE yah.games
+        UPDATE games
         SET active = FALSE
         WHERE game_id = %s
     """
@@ -199,7 +199,7 @@ def eliminar_videojuego(game_id):
                 cursor.execute(
                     """
                     SELECT game_id, active
-                    FROM yah.games
+                    FROM games
                     WHERE game_id = %s
                     FOR UPDATE
                     """,
@@ -225,7 +225,7 @@ def eliminar_videojuego(game_id):
                     """
                     SELECT EXISTS (
                         SELECT 1
-                        FROM yah.game_versions
+                        FROM game_versions
                         WHERE game_id = %s
                     ) AS tiene_versiones
                     """,
@@ -244,7 +244,7 @@ def eliminar_videojuego(game_id):
                     """
                     SELECT EXISTS (
                         SELECT 1
-                        FROM yah.rooms
+                        FROM rooms
                         WHERE game_id = %s
                     ) AS tiene_salas
                     """,
@@ -280,7 +280,7 @@ def eliminar_videojuego(game_id):
                 # elimina el videojuego de PostgreSQL
                 cursor.execute(
                     """
-                    DELETE FROM yah.games
+                    DELETE FROM games
                     WHERE game_id = %s
                       AND active = FALSE
                     """,

@@ -66,7 +66,7 @@ def bloquear_borrador(
             game_version,
             world_id,
             status
-        FROM yah.game_versions
+        FROM game_versions
     """
 
     # localiza la version asociada al mundo
@@ -112,7 +112,7 @@ def bloquear_borrador(
         """
         SELECT EXISTS (
             SELECT 1
-            FROM yah.rooms
+            FROM rooms
             WHERE game_id = %s
               AND game_version = %s
         ) AS tiene_referencias
