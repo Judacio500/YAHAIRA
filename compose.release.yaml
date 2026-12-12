@@ -1,0 +1,70 @@
+# Overlay on compose.db.yaml. Same project/volumes, no database reinitialization.
+services:
+  tls-init:
+    image: yah-platform-server:0.1.0
+    user: "0:0"
+    entrypoint: ["/usr/local/bin/yah-init-tls"]
+    command: []
+    environment:
+      YAH_TLS_PASSWORD: ${YAH_TLS_PASSWORD:?Initialize local TLS first}
+    volumes:
+      - ./config/tls/private:/tls-private
+      - ./config/tls/generated:/tls-public
+    restart: "no"
+  server:
+    image: yah-platform-server:0.1.0
+    build:
+      context: .
+      dockerfile: release/Dockerfile.server
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 65s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      tls-init:
+        condition: service_completed_successfully
+    environment:
+      YAH_PG_URL: jdbc:postgresql://postgres:5432/yah_platform
+      YAH_PG_USER: yah_server
+      YAH_PG_PASSWORD: ${PG_SERVER_PASSWORD:?Missing PostgreSQL server password}
+      YAH_MONGO_URI: mongodb://yah_server:${MONGO_SERVER_PASSWORD:?Missing MongoDB server password}@mongo:27017/yah_platform?authSource=yah_platform
+      YAH_PACKAGES_ROOT: /packages
+      YAH_TLS_KEYSTORE: /tls-private/server.jks
+      YAH_TLS_PASSWORD: ${YAH_TLS_PASSWORD:?Initialize local TLS first}
+    volumes:
+      - ./packages:/packages:ro
+      - ./config/tls/private:/tls-private:ro
+    ports:
+      - "127.0.0.1:5000:5000/tcp"
+      - "127.0.0.1:5001:5001/tcp"
+      - "127.0.0.1:5002:5002/udp"
+  admin:
+    image: yah-platform-admin:0.1.0
+    build:
+      context: .
+      dockerfile: release/Dockerfile.admin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      YAH_DOCKER_LOCAL: "1"
+      YAH_PG_ADMIN_DSN: "host=postgres port=5432 dbname=yah_platform user=yah_admin password=${PG_ADMIN_PASSWORD:?Missing PostgreSQL admin password} sslmode=disable"
+      YAH_MONGO_ADMIN_URI: mongodb://yah_admin:${MONGO_ADMIN_PASSWORD:?Missing MongoDB admin password}@mongo:27017/yah_platform?authSource=yah_platform
+      YAH_PACKAGES_ROOT: /packages
+    volumes:
+      - ./packages:/packages:ro
+    ports:
+      - "127.0.0.1:8501:8501/tcp"
+  native:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: release/Dockerfile.native
+    volumes:
+      - ./packages:/packages

@@ -1,0 +1,21 @@
+FROM maven:3.9-eclipse-temurin-21 AS java-build
+WORKDIR /source
+COPY pom.xml ./
+COPY src/common/pom.xml src/common/pom.xml
+COPY src/sdk/java/ src/sdk/java/
+COPY src/server/ src/server/
+COPY src/client/pom.xml src/client/pom.xml
+COPY src/diagnostics/pom.xml src/diagnostics/pom.xml
+RUN mvn -B -ntp -pl src/server -am install -DskipTests && \
+    mvn -B -ntp -pl src/server dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=/out/lib && \
+    mkdir -p /out && cp src/server/target/yah-server-0.1.0-SNAPSHOT.jar /out/yah-server.jar
+
+FROM eclipse-temurin:21-jre-jammy AS server
+RUN apt-get update && apt-get install -y --no-install-recommends libcjson1 && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/yah
+COPY --from=java-build /out/ ./
+COPY release/init-tls.sh /usr/local/bin/yah-init-tls
+RUN sed -i 's/\r$//' /usr/local/bin/yah-init-tls && chmod +x /usr/local/bin/yah-init-tls && groupadd -g 10001 yah && useradd -u 10001 -g yah -M yah
+USER yah
+EXPOSE 5000/tcp 5001/tcp 5002/udp
+CMD ["java", "-cp", "/opt/yah/yah-server.jar:/opt/yah/lib/*", "io.github.judacio500.yahplatform.server.ServerMain", "--db"]
