@@ -1,0 +1,12 @@
+{
+  "game_id": "c9038222-3348-4a2c-a1da-cf36564531c0",
+  "game_version": "1.0.0",
+  "world_id": "5122294d-7ebd-41c2-b6e9-592b2f8c6455",
+  "name": "Snake | Huellas",
+  "protocol_version": 1,
+  "engine_version": "YAHAIRA-MVP-fixed",
+  "input_schema_version": 1,
+  "max_players": 4,
+  "tick_rate": 60,
+  "snapshot_rate": 20
+}
