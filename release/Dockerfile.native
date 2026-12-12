@@ -1,5 +1,5 @@
 FROM ubuntu:22.04
-RUN apt-get update && apt-get install -y --no-install-recommends gcc make pkg-config libcjson-dev python3 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends libc6-dev gcc make pkg-config libcjson-dev python3 && rm -rf /var/lib/apt/lists/*
 WORKDIR /source
 COPY src/engine/YAHAIRA/ src/engine/YAHAIRA/
 COPY src/sdk/c/ src/sdk/c/

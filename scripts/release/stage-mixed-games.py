@@ -23,7 +23,7 @@ def digest(path):
 def copy_dlls(binary, target, seen):
     output = subprocess.check_output(['objdump', '-p', str(binary)], text=True, errors='replace')
     prefix = os.environ.get('MINGW_PREFIX', '/mingw64')
-    bin_dir = Path(subprocess.check_output(['cygpath', '-w', prefix + '/bin'], text=True).strip())
+    bin_dir = Path('C:/msys64/mingw64/bin')
     for name in re.findall(r'DLL Name:\s*([^\r\n]+)', output):
         name = name.strip()
         if name.lower() in seen:
