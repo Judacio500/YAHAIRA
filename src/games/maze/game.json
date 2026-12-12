@@ -1,0 +1,12 @@
+{
+  "game_id": "7a4d03fc-675a-41e8-b492-5f4193e200be",
+  "game_version": "1.0.0",
+  "world_id": "248a6b26-36a3-4e62-8d1f-278acc57d0e0",
+  "name": "Laberinto | Tres llaves",
+  "protocol_version": 1,
+  "engine_version": "YAHAIRA-MVP-fixed",
+  "input_schema_version": 1,
+  "max_players": 4,
+  "tick_rate": 60,
+  "snapshot_rate": 20
+}

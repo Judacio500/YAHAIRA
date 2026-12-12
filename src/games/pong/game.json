@@ -1,0 +1,12 @@
+{
+  "game_id": "dcc06527-6d0b-4ace-9143-b3d24a08b239",
+  "game_version": "1.0.0",
+  "world_id": "55abf00f-867c-44ad-9d28-5d1104e3b4a7",
+  "name": "Pong | Rebote",
+  "protocol_version": 1,
+  "engine_version": "YAHAIRA-MVP-fixed",
+  "input_schema_version": 1,
+  "max_players": 2,
+  "tick_rate": 60,
+  "snapshot_rate": 20
+}
