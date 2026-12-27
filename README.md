@@ -4,8 +4,9 @@ A self-hosted multiplayer gaming platform. The JavaFX launcher lets players brow
 
 ## Download
 
-**Local release v0.1.0 — download link coming soon.**
-<!-- Replace the line above with the GitHub release link after publication. -->
+**[Local release v0.1.0 (pre-release)](https://github.com/Judacio500/YAHAIRA/releases/tag/v0.1.0)**
+
+Download `YAH-Server-Docker.zip`, `YAH-Client-Windows-x64.zip`, and `YAH-Catalog.zip` from the release assets. The local setup requires Docker Desktop and Windows for the packaged client; it is not a hosted public service.
 
 The release includes a server bundle for Docker Desktop, a Windows client, and a separately installed game catalog.
 
